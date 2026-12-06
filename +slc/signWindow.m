@@ -16,7 +16,7 @@ if opts.Theme == "dark", th = slc.uiTheme("dark"); end
 tr = @slc.tr;
 fig = uifigure(Name=tr("署名") + ternary(opts.App ~= "", " - " + opts.App, ""), Position=[160 160 760 500], Visible="off");
 if opts.Theme ~= "", theme(fig, opts.Theme); end
-g = uigridlayout(fig, [8 1], RowHeight={"fit", "fit", "fit", "fit", "fit", "fit", "1x", "fit"}, Padding=12, RowSpacing=8);
+g = uigridlayout(fig, [9 1], RowHeight={"fit", "fit", "fit", "fit", "fit", "fit", "fit", "1x", "fit"}, Padding=12, RowSpacing=8);   % 8 行目 (知らせの欄) が伸びる
 uilabel(g, Text=tr("署名"), FontSize=16, FontWeight="bold", FontColor=th.primary);
 uilabel(g, WordWrap="on", FontColor=th.muted, Text=tr("書き出したファイル (PDF・HTML・.aslpres・.pptx・動画など) の横に、署名のファイル (.slcsig) を作ります。受け取った人は、ファイルが書き換えられていないかと、どの鍵で署名されたかを確かめられます。本人の鍵かどうかは「鍵の指紋」で確かめるので、指紋を自分のサイトなど公式の場所に載せてください。署名の無い偽物が出回ること自体は止められません。"));
 onBox = uicheckbox(g, Text=tr("書き出したファイルに署名を付ける (3 つのアプリで共通の設定)"), ValueChangedFcn=@(c, ~) onEnable(c.Value));
