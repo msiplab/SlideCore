@@ -2,13 +2,14 @@
 
 ## 1.0.0 (2026-12-06)
 
-GitHub で公開する最初の版。コードの動きは 0.19.0 と同じ。
+GitHub で公開する最初の版。コードの動きは、起動画面の絵（`slc.splashImage`）のほかは 0.19.0 と同じ。
 
 - README の「使い方」を 3 つのアプリに合わせて書き直した（GitHub から取り出す手順、起動のしかた、SlideCore を探す順。各アプリの Releases のツールボックスには SlideCore が同梱される）
 - `ADDONS.md` をコードに合わせて補った（`description` の欄、`slc.removeAddon` と窓の［外す］の違い、`slc.importAddon` の `Replace`、環境変数の働き）
 - LICENSE の AGPL の例外を、このリポジトリにある `tools/sbv2_tts.py` だけにした
 - `tools/sovits_tts.py`・`tools/openjtalk_tts.py` に SPDX の行（MIT）を足した
 - `slc.newAddon` が作る README のボタンの名前を画面に合わせた
+- `slc.splashImage`: 起動画面の絵を正方形（400×400）で描くようにした（MATLAB Compiler が絵を 400×400 に引き伸ばして組み込むので、横長の絵は縦に伸びて見えた）
 
 ## 0.19.0 (2026-12-06)
 
