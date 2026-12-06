@@ -204,6 +204,58 @@ classdef tSlc < matlab.unittest.TestCase
             tc.verifyEqual(numel(findall(groot, "Type", "figure")), nFig, "見えない窓を残さない");
         end
 
+        function signAndVerifyFile(tc)
+            % 書き出したファイルの署名 (1.0.0): 鍵を作る・署名する・確かめる。書き換え・別の鍵・合言葉の違いを見破る。
+            % ページの SHA-256 が OS の道具と同じ値になる。見えない窓を残さない
+            nFig = numel(findall(groot, "Type", "figure"));
+            kd = fullfile(tc.Dir, "keys");
+            [pub, priv, fp] = slc.signKeys(kd, "taro", Author="山田 太郎", Passphrase="合言葉", Iterations=1000);
+            tc.verifyTrue(isfile(pub) && isfile(priv));
+            tc.verifyMatches(fp, "^([0-9A-F]{4}-){7}[0-9A-F]{4}$");
+            tc.verifyFalse(contains(fileread(priv), "pkcs8"), "合言葉で包んだ秘密鍵に、包んでいない形を残さない");
+            tc.verifyFalse(contains(fileread(pub), "enc"));
+            if ~ispc, [~, m] = system(sprintf('stat -c %%a "%s"', priv)); tc.verifyEqual(strtrim(string(m)), "600"); end
+            tc.verifyError(@() slc.signKeys(kd, "taro"), "slc:signKeys");
+            a = fullfile(tc.Dir, "講義.pdf"); x = randi([0 255], 1, round(2.5 * 2^16) + 7, "uint8"); writeBytes(a, x);
+            tc.verifyEqual(slc.verifyFile(a).reason, "nosig");
+            tc.verifyError(@() slc.signFile(a, priv, Passphrase="ちがう"), "slc:signPass");
+            tc.verifyError(@() slc.signFile(a, pub), "slc:signKey");
+            s = slc.signFile(a, priv, Passphrase="合言葉", App="Test 1.0");
+            tc.verifyEqual(s, a + ".slcsig");
+            j = jsondecode(fileread(s, Encoding="UTF-8"));
+            tc.verifyEqual(j.size, numel(x)); tc.verifyEqual(string(j.author), "山田 太郎"); tc.verifyEqual(string(j.file), "講義.pdf");
+            if isunix
+                [~, o] = system(sprintf('sha256sum "%s" 2>/dev/null || shasum -a 256 "%s"', a, a));
+                tc.verifyEqual(string(j.sha256), extractBefore(string(strtrim(o)), 65));
+            end
+            x1 = slc.signRun("verify", struct(sig=string(fileread(s, Encoding="UTF-8")), expect=""), File=a, Hash="page", ChunkSize=2^16);
+            tc.verifyTrue(x1.ok, "ページでの SHA-256 (区切りをまたぐ) でも同じ");
+            tc.verifyFalse(contains(fileread(s), "E+"), "大きさは整数で書く");
+            r = slc.verifyFile(a);
+            tc.verifyTrue(r.ok); tc.verifyEmpty(r.keyMatch); tc.verifyEqual(r.fingerprint, fp); tc.verifyEqual(r.app, "Test 1.0");
+            r = slc.verifyFile(a, Key=lower(strrep(fp, "-", " ")));     % 指紋は区切りと大文字・小文字を問わない
+            tc.verifyTrue(r.ok && r.keyMatch);
+            tc.verifyTrue(slc.verifyFile(a, s, Key=pub).ok);
+            b = fullfile(tc.Dir, "renamed.pdf"); copyfile(a, b);        % 名前を変えても確かめられる
+            tc.verifyTrue(slc.verifyFile(b, s).ok);
+            [~, ~, fp2] = slc.signKeys(kd, "other", Author="山田 太郎");   % 同じ名前を名乗る別の鍵
+            r = slc.verifyFile(a, Key=fp2);
+            tc.verifyFalse(r.ok); tc.verifyEqual(r.reason, "key"); tc.verifyFalse(r.keyMatch);
+            y = x; y(100) = bitxor(y(100), 1); writeBytes(b, y);         % 1 バイトの書き換え
+            tc.verifyEqual(slc.verifyFile(b, s).reason, "hash");
+            writeBytes(b, x(1:end - 1));
+            tc.verifyEqual(slc.verifyFile(b, s).reason, "size");
+            t = fullfile(tc.Dir, "t.slcsig"); j2 = j; j2.author = "別の人";  % 署名のファイルの書き換え
+            writelines(string(jsonencode(j2)), t, Encoding="UTF-8");
+            tc.verifyEqual(slc.verifyFile(a, t).reason, "signature");
+            writelines("{}", t);
+            tc.verifyEqual(slc.verifyFile(a, t).reason, "format");
+            e = fullfile(tc.Dir, "empty.bin"); writeBytes(e, uint8([]));  % 空のファイル
+            slc.signFile(e, fullfile(kd, "other_sign_private.json"));
+            tc.verifyTrue(slc.verifyFile(e, Key=fp2).ok);
+            tc.verifyEqual(numel(findall(groot, "Type", "figure")), nFig, "見えない窓を残さない");
+        end
+
         function pyopenjtalkVoices(tc)
             % pyopenjtalk の声 (Mei / 男性の M001) を選べる (0.6.0)。入っていない PC では飛ばす
             cfg = slc.defaultConfig(); cfg.ttsEngine = "pyopenjtalk";

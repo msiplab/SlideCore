@@ -51,6 +51,28 @@ addpath("SlideCore"); runtests("SlideCore/tests")   % 単体テスト
 
 開発には MATLAB Agentic Toolkit と Claude Code を利用しました。
 
+## 書き出したファイルの署名
+
+作者が、自分の書き出したファイル（PDF・HTML・`.aslpres`・`.pptx` など）に署名を付け、受け取った人が「その鍵の持ち主が書き出したもので、書き換えられていない」ことを確かめるための部品です。
+
+```matlab
+[pub, priv, fp] = slc.signKeys(folder, "taro", Author="山田 太郎", Passphrase="合言葉");   % 1 回だけ。fp が鍵の指紋
+slc.signFile("講義.pdf", priv, Passphrase="合言葉");     % 講義.pdf.slcsig ができる。2 つをいっしょに配る
+r = slc.verifyFile("講義.pdf", Key=fp);                  % r.ok・r.reason・r.fingerprint
+```
+
+- 秘密の鍵（`…_sign_private.json`）は作者だけが持ちます。資料・共有フォルダ・git に入れません。
+- 鍵の指紋（`XXXX-XXXX-…` の 8 組）を、本人のサイトなど公式の場所に載せます。受け取った人は、署名の鍵の指紋がそれと同じかで、本人のものかを確かめます。名前の欄は署名した人が書いたもので、本人の証明にはなりません。
+- MATLAB の無い人は、[resources/slc-sign.html](resources/slc-sign.html) をブラウザで開き、ファイルと `.slcsig` を落として確かめます（ファイルはその PC の中で読むだけで、どこにも送りません）。
+- 署名の無い偽物が出回ること自体は止められません。「本人の資料には署名があり、無いものは本人のものではない」と公式の場所に書いておきます。動画サイトなどで作り直された（再エンコードされた）ファイルは、中身が変わるので確かめられません。
+
+## 公式の配布元
+
+- 公式の配布元は、このリポジトリ（<https://github.com/msiplab/SlideCore>）だけです（各アプリの Releases のツールボックスにも同梱しています）。ほかの場所で配られているものの中身は、作者は保証しません。
+- リリースのタグには、作者の署名を付けています（`git tag -v v<版>`）。
+- ライセンスが許すのは、ソフトウェアの利用・改変・再配布です。作者や研究室（MSIP Lab, Niigata University）の名前を、改変したものの宣伝や保証に使う許可は含みません。改変して配るときは、改変したものであることが分かるようにしてください。
+- 作者や研究室を名乗る偽の配布物や、書き換えられた配布物を見つけたら、[Issues](https://github.com/msiplab/SlideCore/issues) で知らせてください。
+
 ## ライセンス
 
 MIT License（[LICENSE](LICENSE)）。Copyright (c) 2026 Shogo Muramatsu

@@ -2,7 +2,7 @@
 
 ## 1.0.0 (2026-12-06)
 
-GitHub で公開する最初の版。コードの動きは、起動画面の絵（`slc.splashImage`）のほかは 0.19.0 と同じ。
+GitHub で公開する最初の版。0.19.0 からのコードの違いは、ファイルの署名（`slc.signFile` など）と起動画面の絵（`slc.splashImage`）。
 
 - README の「使い方」を 3 つのアプリに合わせて書き直した（GitHub から取り出す手順、起動のしかた、SlideCore を探す順。各アプリの Releases のツールボックスには SlideCore が同梱される）
 - `ADDONS.md` をコードに合わせて補った（`description` の欄、`slc.removeAddon` と窓の［外す］の違い、`slc.importAddon` の `Replace`、環境変数の働き）
@@ -10,6 +10,8 @@ GitHub で公開する最初の版。コードの動きは、起動画面の絵�
 - `tools/sovits_tts.py`・`tools/openjtalk_tts.py` に SPDX の行（MIT）を足した
 - `slc.newAddon` が作る README のボタンの名前を画面に合わせた
 - `slc.splashImage`: 起動画面の絵を正方形（400×400）で描くようにした（MATLAB Compiler が絵を 400×400 に引き伸ばして組み込むので、横長の絵は縦に伸びて見えた）
+- README に「公式の配布元」を足した（配布元は GitHub のリポジトリだけ、タグの署名、名前の使い方、偽の配布物の知らせ先）
+- **書き出したファイルの署名**（なりすましへの備え）: `slc.signKeys`（作者の鍵の組を作る。ECDSA P-256、秘密鍵は合言葉で包める）・`slc.signFile`（ファイルの横に `<名前>.slcsig` を作る。元のファイルは変えない）・`slc.verifyFile`（確かめる。鍵の指紋も比べられる）。`resources/slc-sign.html` は、受け取った人がブラウザで開いて確かめる 1 枚のページ（ファイルと `.slcsig` を落とす。ネットワークには何も送らない。`?key=<指紋>` で指紋を入れた形で開ける）。MATLAB からは同じページを見えない uihtml で動かす。守れるのは「その鍵の持ち主が書き出したもので、書き換えられていない」こと。本人の鍵かどうかは、公式の場所に載せた指紋と比べて確かめる
 
 ## 0.19.0 (2026-12-06)
 
