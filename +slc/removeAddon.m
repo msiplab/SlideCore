@@ -2,7 +2,7 @@ function removeAddon(which)
 % REMOVEADDON  アドオンの登録を外す (フォルダは消さない)
 %
 %   slc.removeAddon("mylab")          % id で
-%   slc.removeAddon("D:\SlideLab")    % フォルダで
+%   slc.removeAddon("D:\addons\mylab")    % フォルダで
 %
 %   slc.userAddonsDir() の下に取り込んだものは、登録ではないので外せない (フォルダを消す。アプリの画面が確かめてから消す)。
 

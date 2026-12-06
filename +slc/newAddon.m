@@ -38,7 +38,7 @@ readme = [
     "- `latex/` … TeX の検索先に足すフォルダ (beamer のテーマ・sty)"
     "- `settings.json` … 設定の値 ({""<アプリ名>"": {""名前"": 値}, ""*"": {…}})"
     ""
-    "使うときは、アプリの［アドオン］で［追加…］からこのフォルダを選びます。"
+    "使うときは、アプリの［アドオン…］で［追加 (フォルダ)…］からこのフォルダを選びます。"
     ];
 writeUtf8(fullfile(folder, "README.md"), strjoin(readme, newline) + newline);
 if opts.Register, slc.addAddon(folder); end

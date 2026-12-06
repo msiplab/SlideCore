@@ -1,8 +1,8 @@
 function p = addonPaths(newPaths)
-% ADDONPATHS  登録したアドオンのフォルダ (4 つのアプリで共通)
+% ADDONPATHS  登録したアドオンのフォルダ (3 つのアプリで共通)
 %
 %   p = slc.addonPaths()           % string の列。登録した順
-%   slc.addonPaths(["D:\SlideLab"]) % 書き換える (アプリの［アドオン］の画面が使う。ふつうは slc.addAddon / slc.removeAddon)
+%   slc.addonPaths(["D:\addons\mylab"]) % 書き換える (アプリの［アドオン］の画面が使う。ふつうは slc.addAddon / slc.removeAddon)
 %
 %   登録は MATLAB の設定 (getpref("SlideCore", "addons")) に覚えるので、1 つのアプリで足せば
 %   VoicedSlide・AnimatedSlide・RefactoredSlide のどれでも使える。

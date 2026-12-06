@@ -49,6 +49,7 @@ mylab/
 | `id` | 英字で始まる英数字・`-`・`_`。同じ id のアドオンは、先に見つかった方だけを使います |
 | `name` / `nameEn` | 一覧に出す名前。英語の画面では `nameEn` を出します |
 | `version` | アドオンの版 |
+| `description` / `descriptionEn` | 一覧で選んだときに出す説明。英語の画面では `descriptionEn` を出します |
 | `apps` | 使うアプリ。省くか `"*"` にすると、すべてのアプリで使います |
 | `minCore` | 必要な SlideCore の版。今の SlideCore がこれより古いと、一覧に「使えない」と出て、使われません |
 
@@ -63,7 +64,7 @@ AnimatedSlide で使います。利用者のプラグインと同じ扱いで、
 - **宣言だけ**（`"type": "preset"`）: `@` 行のひな形と画像。
 - **MATLAB のコード**（`"type": "matlab"`）: 初めて使うときに、アプリが実行してよいか確かめます。コードが変わったら、もう一度確かめます。
 
-ページで動く JS・CSS は、アドオンに入れても使いません。他の人の資料（PWA・1 ファイルの HTML）でコードを動かさないためです。組み込みのプラグインと同じ id や同じ `@` 行の語を使うプラグインも使いません。
+ページで動く JS・CSS は、アドオンに入れても使いません。他の人の資料（PWA・1 ファイルの HTML）でコードを動かさないためです。組み込みのプラグインや先に読まれたプラグインと、同じ id や同じ `@` 行の語を使うプラグインも使いません。
 
 ### TeX のテーマ（`latex/`）
 `.sty` や beamer のテーマを入れます。tex を組版するとき、アプリはこのフォルダを TeX の検索先（`TEXINPUTS`）に足します。下のフォルダも探すので、`.sty` を tex のフォルダに写さなくても `\usepackage{…}`・`\usetheme{…}` で読めます。
@@ -98,15 +99,16 @@ AnimatedSlide で使います。利用者のプラグインと同じ扱いで、
 | 関数 | すること |
 |---|---|
 | `slc.addons(App=…)` | 使えるアドオンの一覧。`All=true` なら使えないものも |
-| `slc.addAddon(folder)` / `slc.removeAddon(idかfolder)` | 登録する / 外す |
-| `slc.importAddon(zip)` | zip を取り込む |
+| `slc.addAddon(folder)` / `slc.removeAddon(idかfolder)` | フォルダを登録する / 登録を外す（フォルダは消しません。取り込んだものは、窓の［外す］で消します） |
+| `slc.importAddon(zip)` | zip を取り込む。同じ id を取り込んであるときは `Replace=true` で入れ替えます |
 | `slc.newAddon(id, …)` | ひな形を作る |
 | `slc.addonDirs(kind, app)` | `characters`・`plugins`・`latex` のフォルダの一覧 |
 | `slc.addonSetting(app, name, default)` | `settings.json` の値 |
+| `slc.addonPaths()` / `slc.userAddonsDir()` | 登録したフォルダの一覧 / 取り込み先のフォルダ |
 | `slc.addonWindow(App=…)` | アドオンの窓 |
 
 登録は MATLAB の設定（`getpref("SlideCore", "addons")`）に覚えます。テストでは、次の環境変数を使って、利用者の登録に触れないようにします。
 
-- `SLC_ADDONS`: 使うアドオンのフォルダ。区切りは `pathsep`
+- `SLC_ADDONS`: 登録の代わりに使うアドオンのフォルダ。区切りは `pathsep`。これがある間は、登録を変えられません
 - `SLC_ADDONS_DIR`: 取り込み先
-- `SLC_ADDONS_GROUP`: 設定のグループの名前
+- `SLC_ADDONS_GROUP`: 登録を覚える MATLAB の設定のグループの名前（既定は `SlideCore`）

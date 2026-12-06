@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """GPT-SoVITS で、参照音声の声に似せて文を読み上げる (VoicedSlide の外部コマンドの音声合成から呼ぶ)
 
     <GPT-SoVITS>/.venv/bin/python tools/sovits_tts.py --root <GPT-SoVITS> --ref sample_001.wav \
@@ -9,7 +11,7 @@
 --aux   : ほかの参照音声 (声の特徴を混ぜる。いくつでも)
 --version : tts_infer.yaml の版 (既定 v2ProPlus)
 --temperature / --top-p / --top-k / --seed : 生成のゆらぎ (temperature を下げると抑揚が穏やかになる)
---sovits / --gpt : 学習し直したモデル (tools/sovits_train.py の結果)。なければ学習済みのまま
+--sovits / --gpt : 学習し直したモデル (VoicedSlide の tools/sovits_train.py の結果)。なければ学習済みのまま
 --flatten : 声の高さの上下を何倍にするか (0.6 などで抑揚を穏やかに。WORLD で作り直すので音質は少し落ちる)
 すべて PC の中で行う (音声も文も外に出さない)。
 """

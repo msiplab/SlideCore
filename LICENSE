@@ -22,9 +22,9 @@ SOFTWARE.
 
 ---
 
-Exception: tools/sbv2_tts.py and tools/sbv2_train.py import Style-Bert-VITS2
+Exception: tools/sbv2_tts.py imports Style-Bert-VITS2
 (https://github.com/litagin02/Style-Bert-VITS2), which is licensed under the
-GNU Affero General Public License v3.0. These two files are therefore licensed
+GNU Affero General Public License v3.0. This file is therefore licensed
 under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later), not under
 the MIT License above. Style-Bert-VITS2 itself is not included in this
-repository; the app runs these scripts as a separate program.
+repository; the app runs this script as a separate program.

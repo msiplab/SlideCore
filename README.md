@@ -1,6 +1,6 @@
 # SlideCore
 
-バージョン 0.19.0 (2026-12-06)。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
+バージョン 1.0.0 (2026-12-06)。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
 [VoicedSlide](https://github.com/msiplab/VoicedSlide)（ナレーション動画）・[AnimatedSlide](https://github.com/msiplab/AnimatedSlide)（ライブ発表のビューワー）・[RefactoredSlide](https://github.com/msiplab/RefactoredSlide)（PowerPoint で直せるスライドにする）が共通に使う MATLAB の部品です。単独のアプリではありません。
 
@@ -13,17 +13,31 @@
 - 声の合成: `slc.synthesize`・`slc.speechAudio`（Windows 標準・WinRT・クラウド・外部コマンド・GPT-SoVITS・Style-Bert-VITS2）
 - BGM と効果音: `slc.mixAudio`（ダッキング・繰り返し・フェード）・`slc.soundEffect`（内蔵の効果音と登録した音）・`slc.soundNames`・`slc.readAudio`。台本の `[!名前]` は `slc.parseMarkers` の 3 つ目の出力
 - 聞き取り: `slc.transcribe`・`slc.findWhisper`・`slc.readTranscript`・`slc.micDevices`
-- 設定と画面: `slc.defaultConfig`（両アプリに共通の項目）・`slc.loadProject`・`slc.saveProject`・`slc.tr`・`slc.uiLang`・`slc.uiTheme`
+- アドオン（キャラクター・プラグイン・TeX のテーマ・設定の値を足すフォルダ）: `slc.addons`・`slc.addAddon`・`slc.removeAddon`・`slc.importAddon`・`slc.newAddon`・`slc.addonWindow`（[ADDONS.md](ADDONS.md)）
+- 設定と画面: `slc.defaultConfig`（VoicedSlide と AnimatedSlide に共通の項目）・`slc.loadProject`・`slc.saveProject`・`slc.tr`・`slc.uiLang`・`slc.uiTheme`
 
 ## 使い方
 
-アプリの隣のフォルダに置きます（アプリの `aslSetup` / `vsSetup` が見つけます）。
+アプリのフォルダの隣（同じ親フォルダ）に、`SlideCore` という名前で置きます。アプリは起動するときに SlideCore を探して MATLAB のパスに足します。
 
 ```bash
-git clone https://github.com/msiplab/SlideCore.git      # AnimatedSlide / VoicedSlide と同じ親フォルダに
+git clone https://github.com/msiplab/SlideCore.git        # アプリと同じ親フォルダに
+git clone https://github.com/msiplab/AnimatedSlide.git    # 使うアプリ（VoicedSlide・RefactoredSlide も同じ）
 ```
 
-ほかの場所に置くときは、環境変数 `SLIDECORE_ROOT` にそのフォルダを設定します。MATLAB Drive で配るアプリのフォルダ（`animatedslide`・`voicedslide`）と、ツールボックス・単独アプリ（配る人が用意する MATLAB Drive の共有フォルダ）には `SlideCore/` として同梱されています。
+git を使わないときは、GitHub の［Code］→［Download ZIP］で取り、展開したフォルダの名前を `SlideCore`（アプリは `AnimatedSlide` など）に直します。
+
+| アプリ | 起動（MATLAB でアプリのフォルダに移ってから） | SlideCore を探す関数 |
+|---|---|---|
+| VoicedSlide | `VoicedSlideApp` | `vsSetup` |
+| AnimatedSlide | `AnimatedSlideApp` | `aslSetup` |
+| RefactoredSlide | `RefactoredSlideApp` | `rcsSetup` |
+
+探す順は、アプリのフォルダの中の `SlideCore/` → 隣の `SlideCore` → 環境変数 `SLIDECORE_ROOT` のフォルダです。ほかの場所に置くときは `SLIDECORE_ROOT` を設定します。3 つのアプリとも SlideCore 0.19.0 以上が要ります。古いと、起動のときにエラーで知らせます。
+
+各アプリのツールボックス（`<アプリ名>-<版>.mltbx`）は、そのアプリの GitHub の Releases（`https://github.com/msiplab/<アプリ名>/releases`）にあります。ツールボックスには SlideCore が `SlideCore/` として入っているので、別に置かなくてかまいません。clone や ZIP で取ったアプリには入っていないので、上のように隣に置きます。SlideCore だけの配布ファイルはありません。
+
+配る人が各アプリの `tools/publishToMatlabDrive`（フォルダの形）・`tools/buildApp`（単独アプリ。MATLAB Compiler が要ります）で作ったものにも、SlideCore が入っています。単独アプリは公開の場所では配っていません。
 
 ```matlab
 addpath("SlideCore"); runtests("SlideCore/tests")   % 単体テスト

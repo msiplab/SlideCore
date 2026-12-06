@@ -3,7 +3,7 @@ function fig = addonWindow(opts)
 %
 %   fig = slc.addonWindow(App="AnimatedSlide", OnChange=@() app.reloadAddons(), Theme="light")
 %
-%   登録は 4 つのアプリで共通 (slc.addonPaths)。変えたら OnChange を呼ぶ (アプリはキャラクター・プラグインの一覧を読み直す)。
+%   登録は 3 つのアプリで共通 (slc.addonPaths)。変えたら OnChange を呼ぶ (アプリはキャラクター・プラグインの一覧を読み直す)。
 %   アドオンの中身は slc.addons の説明と SlideCore の ADDONS.md。
 
 arguments

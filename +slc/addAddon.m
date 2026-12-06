@@ -1,7 +1,7 @@
 function a = addAddon(folder)
-% ADDADDON  アドオンのフォルダを登録する (4 つのアプリで共通)
+% ADDADDON  アドオンのフォルダを登録する (3 つのアプリで共通)
 %
-%   a = slc.addAddon("D:\SlideLab")    % 登録したアドオン (slc.addons の 1 行)
+%   a = slc.addAddon("D:\addons\mylab")    % 登録したアドオン (slc.addons の 1 行)
 %
 %   slideaddon.json が読めない・id が使えない・同じ id がすでにあるときは登録せずにエラー (slc:addon)。
 %   すでに登録してあるフォルダなら、何もせずに返す。

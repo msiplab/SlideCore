@@ -32,7 +32,7 @@ cfg.ttsCommand = "";            % ttsEngine="command" のコマンド。{in} = �
 cfg.sovitsRoot  = "";           % ttsEngine="sovits": GPT-SoVITS の場所 (空なら探す。slc.findSovits)
 cfg.sovitsRef   = "";           % 参照音声 (声を似せる元。3〜10 秒の WAV。同じ名前の .txt に話している文)
 cfg.sovitsVersion = "v2ProPlus";% GPT-SoVITS の版: "v2ProPlus" / "v2Pro" / "v4" / "v2"
-cfg.sovitsModel = "";          % 講師の声で学習し直した SoVITS のモデル (.pth。tools/sovits_train.py。空なら学習済みのまま)
+cfg.sovitsModel = "";          % 講師の声で学習し直した SoVITS のモデル (.pth。VoicedSlide の tools/sovits_train.py。空なら学習済みのまま)
 cfg.sovitsGpt   = "";           % 講師の声で学習し直した GPT のモデル (.ckpt)
 cfg.sovitsFlatten = 0.6;        % 抑揚 (声の高さの上下) の倍率。1 でそのまま、小さいほど穏やか
 cfg.sbv2Root    = "";           % ttsEngine="sbv2": Style-Bert-VITS2 の場所 (空なら探す。slc.findSbv2)

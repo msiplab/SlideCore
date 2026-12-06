@@ -1,5 +1,15 @@
 # 変更履歴
 
+## 1.0.0 (2026-12-06)
+
+GitHub で公開する最初の版。コードの動きは 0.19.0 と同じ。
+
+- README の「使い方」を 3 つのアプリに合わせて書き直した（GitHub から取り出す手順、起動のしかた、SlideCore を探す順。各アプリの Releases のツールボックスには SlideCore が同梱される）
+- `ADDONS.md` をコードに合わせて補った（`description` の欄、`slc.removeAddon` と窓の［外す］の違い、`slc.importAddon` の `Replace`、環境変数の働き）
+- LICENSE の AGPL の例外を、このリポジトリにある `tools/sbv2_tts.py` だけにした
+- `tools/sovits_tts.py`・`tools/openjtalk_tts.py` に SPDX の行（MIT）を足した
+- `slc.newAddon` が作る README のボタンの名前を画面に合わせた
+
 ## 0.19.0 (2026-12-06)
 
 - **アドオン**: キャラクター・プラグイン・TeX のテーマ・設定の値をアプリに足すフォルダ（目印は `slideaddon.json`）。VoicedSlide・AnimatedSlide・RefactoredSlide で共通に使い、だれでも作れる。作り方は [ADDONS.md](ADDONS.md)

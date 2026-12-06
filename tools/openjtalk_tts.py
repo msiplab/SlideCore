@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """日本語の音声合成 (pyopenjtalk)。SlideCore の ttsEngine="pyopenjtalk" (slc.findPyOpenJTalk) と、AnimatedSlide の外部コマンドから呼ぶ。
 
     python openjtalk_tts.py --in text.txt --out speech.wav [--speed 1.0] [--pitch 0] [--voice nitech_jp_atr503_m001.htsvoice]
@@ -7,7 +9,7 @@
 pyopenjtalk は Open JTalk の辞書と HTS の声を同梱しているので、OS に Open JTalk を入れなくてよい
 (venv: ~/.local/share/slc/python-tts か ~/.local/share/asl/python-tts。slc.findPyOpenJTalk が探す)。音声もテキストも PC の外に出ない。
 --voice で HTS の声のファイル (.htsvoice) を変えられる (既定は同梱の Mei = 女性。男性は NIT ATR503 M001 など。
-どちらも CC BY 3.0 なので、合成した音声を公開するときは表示が要る。CREDITS.md)。
+どちらも CC BY 3.0 なので、合成した音声を公開するときは表示が要る。AnimatedSlide の CREDITS.md)。
 
 息継ぎの区切り (、。！？ の間) が長すぎると、HTS の声 (特に M001) が文末の音を何秒も伸ばす
 (「…を並行して進められます。」37 モーラで 11.9 秒、文末だけで 7 秒。29 モーラまでは正常)。
