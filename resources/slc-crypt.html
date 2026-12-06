@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>slc crypt</title>
+<style>
+  :root { --bg: #f6f8f7; --fg: #1a1a1a; --muted: #5a6670; --line: #c9d3dc; --pri: #008855; --ng: #b8342a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d2326; --fg: #e8ecee; --muted: #9aa7ae; --line: #33403f; --pri: #0a7a50; --ng: #ff8a80; } }
+  html, body { margin: 0; height: 100%; overflow-y: auto; background: var(--bg); color: var(--fg); font: 14px/1.6 "BIZ UDPGothic", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  form { display: none; padding: 14px 18px; box-sizing: border-box; }
+  form.on { display: block; }
+  .msg { margin: 0 0 10px; }
+  label { display: block; font-weight: 700; margin-top: 8px; }
+  input { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  .err { color: var(--ng); font-weight: 700; min-height: 1.6em; margin-top: 6px; }
+  .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  button { font: inherit; font-weight: 700; padding: 6px 16px; border-radius: 6px; border: 1px solid var(--pri); background: transparent; color: var(--pri); cursor: pointer; }
+  button.pri { background: var(--pri); color: #fff; }
+</style>
+</head>
+<body>
+<!-- SlideCore の暗号の部品 (slc.encryptFile / slc.decryptFile / slc.askPassphrase)。MATLAB に Java が無くても、uihtml (Chromium) の
+     WebCrypto で暗号化する。ネットワークには何も送らない。
+     暗号: 合言葉 → PBKDF2-SHA256 (salt 16 バイト・既定 20 万回) → AES-256-GCM。ファイルは区切り (既定 4 MiB) ごとに暗号化し、
+     IV = 乱数 8 バイト + 区切りの番号 4 バイト、AAD = 見出しの行 + "|" + 番号 + "|" + 最後か (並べ替え・切り詰めを見破る)。 -->
+<form id="dlg" autocomplete="off">
+  <p class="msg" id="msg"></p>
+  <label for="p1" id="l1">合言葉</label><input id="p1" type="password">
+  <div id="row2"><label for="p2" id="l2">合言葉 (もう一度)</label><input id="p2" type="password"></div>
+  <div class="err" id="err"></div>
+  <div class="acts"><button type="button" id="cancel">やめる</button><button type="submit" class="pri" id="ok">OK</button></div>
+</form>
+<script>
+(function () {
+  "use strict";
+  const subtle = crypto.subtle, enc = new TextEncoder();
+  const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(String(s)), (c) => c.charCodeAt(0));
+  const S = { key: null, head: "", nonce: null };
+  async function deriveKey(pass, salt, iter) {
+    const base = await subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  function gcm(i, last) {
+    const iv = new Uint8Array(12); iv.set(S.nonce, 0); new DataView(iv.buffer).setUint32(8, i);
+    return { name: "AES-GCM", iv, additionalData: enc.encode(S.head + "|" + i + "|" + (last ? 1 : 0)) };
+  }
+  window.setup = function (html) {
+    const reply = (name, data) => html.sendEventToMATLAB(name, data);
+    // 鍵を作る: {pass, head (見出しの行), salt, nonce (base64), iter}
+    html.addEventListener("key", async (e) => {
+      try {
+        const d = e.Data;
+        S.head = String(d.head); S.nonce = unb64(d.nonce);
+        S.key = await deriveKey(String(d.pass), unb64(d.salt), Number(d.iter));
+        reply("ready", { ok: true });
+      } catch (err) { reply("ready", { ok: false, error: String(err && err.message || err) }); }
+    });
+    // 区切り 1 つ: {mode: "encrypt" | "decrypt", i, last, data (base64)}
+    html.addEventListener("chunk", async (e) => {
+      const d = e.Data;
+      try {
+        const op = String(d.mode) === "encrypt" ? "encrypt" : "decrypt";
+        const out = new Uint8Array(await subtle[op](gcm(Number(d.i), !!d.last), S.key, unb64(d.data)));
+        reply("chunk", { i: Number(d.i), data: b64(out), error: "" });
+      } catch (err) { reply("chunk", { i: Number(d.i), data: "", error: "auth" }); }   // 合言葉が違う・書き換えられた
+    });
+    // 合言葉を聞く窓: {msg, confirm, l1, l2, ok, cancel, mismatch, empty}
+    html.addEventListener("ask", (e) => {
+      const d = e.Data, $ = (id) => document.getElementById(id);
+      $("msg").textContent = String(d.msg || "");
+      for (const k of ["l1", "l2", "ok", "cancel"]) if (d[k]) $(k).textContent = String(d[k]);
+      $("row2").style.display = d.confirm ? "" : "none";
+      $("dlg").classList.add("on");
+      $("p1").focus();
+      $("dlg").onsubmit = (ev) => {
+        ev.preventDefault();
+        const a = $("p1").value, b = $("p2").value;
+        if (!a) { $("err").textContent = String(d.empty || ""); return; }
+        if (d.confirm && a !== b) { $("err").textContent = String(d.mismatch || ""); return; }
+        reply("pass", { pass: a });
+        $("p1").value = ""; $("p2").value = "";
+      };
+      $("cancel").onclick = () => reply("cancel", {});
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") reply("cancel", {}); });
+      // 中身の高さを知らせる (MATLAB が窓をこの高さにする。文字の大きさの設定や英語で、欄やボタンがはみ出さないように)
+      requestAnimationFrame(() => reply("size", { h: Math.ceil($("dlg").getBoundingClientRect().height) }));
+    });
+    reply("loaded", {});
+  };
+})();
+</script>
+</body>
+</html>

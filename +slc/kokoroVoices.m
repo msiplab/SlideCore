@@ -1,0 +1,19 @@
+function [ids, labels] = kokoroVoices()
+% KOKOROVOICES  Kokoro (英語の音声合成) の声の一覧 (設定のドロップダウン用)
+%
+%   [ids, labels] = slc.kokoroVoices()     % ids = "af_heart" …、labels = "af_heart (米国・女性)" …
+%
+%   Kokoro-82M v1.0 の英語の声 (a = 米国、b = 英国 / f = 女性、m = 男性)。af_heart を先頭 (既定) に。
+%   ほかの言語の声 (日本語の jf_* など) は kokoro-onnx の発音の下ごしらえが英語向けなので入れない。
+
+ids = ["af_heart", "af_bella", "af_nicole", "af_sarah", "af_sky", "af_alloy", "af_aoede", "af_jessica", ...
+       "af_kore", "af_nova", "af_river", ...
+       "am_michael", "am_fenrir", "am_puck", "am_adam", "am_echo", "am_eric", "am_liam", "am_onyx", "am_santa", ...
+       "bf_emma", "bf_isabella", "bf_alice", "bf_lily", ...
+       "bm_george", "bm_fable", "bm_lewis", "bm_daniel"];
+kind = extractBefore(ids, 3);
+names = containers.Map(["af", "am", "bf", "bm"], ...
+    {slc.tr("米国・女性"), slc.tr("米国・男性"), slc.tr("英国・女性"), slc.tr("英国・男性")});
+labels = ids;
+for i = 1:numel(ids), labels(i) = ids(i) + " (" + names(kind(i)) + ")"; end
+end

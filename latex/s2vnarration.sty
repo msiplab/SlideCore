@@ -1,0 +1,99 @@
+%%
+%% s2vnarration.sty --- VoicedSlide 用: beamer のフレームにセリフとポインタの位置を書き込む
+%%
+%% LuaLaTeX 専用．セリフは PDF には表示しない．組版するとページ番号つきで集め，
+%%   ・<jobname>.s2v           (テキストファイル)
+%%   ・PDF の添付ファイル s2v-narration.txt
+%% に書き出す．VoicedSlide は PDF の添付ファイルからセリフと位置を読み込む．
+%%
+%% 使い方 (プリアンブル):  \usepackage{s2vnarration}
+%%
+%%   \narration{セリフ}               … このフレームのセリフ (日本語)．フレームの 1 枚目に付く
+%%   \narration[en]{English}          … 英語のセリフ
+%%   \narration<2>{セリフ}            … overlay の 2 枚目に付ける (beamer のオーバーレイ指定)
+%%   \narration<2>[en]{English}       … 両方の指定
+%%   \pointhere{名前}                 … この位置を記録する (表示されない)．セリフ中の [*@名前] で指す
+%%
+%% セリフの中では VoicedSlide のポインタ指定 ([*語]，[*読み|語]，[*@名前]，[*x,y]，[*-]) がそのまま使える．
+%% % # & は \% \# \& と書く．\alert{…} などのマクロは取り除き，中の文字だけを使う．
+%% 同じページのセリフは，書いた順につなぐ．
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{s2vnarration}[2026/10/30 VoicedSlide narration]
+\RequirePackage{iftex}
+\RequireLuaTeX
+\RequirePackage{luatexbase}
+\RequirePackage{luacode}
+\RequirePackage{embedfile}
+
+\begin{luacode*}
+s2vn = s2vn or { items = {}, lines = {}, page = 0 }
+
+-- 出力したページを数える (\latelua はこの後に実行されるので，現在のページ番号になる)
+luatexbase.add_to_callback("pre_shipout_filter", function(head)
+  s2vn.page = s2vn.page + 1
+  return true
+end, "s2vnarration.pagecount")
+
+local function oneline(s)
+  return (s:gsub("[\t\r\n]+", " "))
+end
+
+-- 組版時にセリフを預けて番号を返す (出力時に s2vn.mark でページ番号と結び付ける)
+function s2vn.queue(lang, text)
+  table.insert(s2vn.items, { lang = lang, text = text })
+  tex.sprint(#s2vn.items)
+end
+
+function s2vn.mark(id)
+  local it = s2vn.items[id]
+  table.insert(s2vn.lines, string.format("N\t%d\t%s\t%s", s2vn.page, it.lang, oneline(it.text)))
+end
+
+-- 現在位置をページに対する比率 (左上 0,0 / 右下 1,1) で記録する
+function s2vn.point(name)
+  local x, y = pdf.getpos()
+  local w, h = tex.pagewidth, tex.pageheight
+  table.insert(s2vn.lines, string.format("P\t%d\t%s\t%.4f\t%.4f", s2vn.page, oneline(name), x / w, 1 - y / h))
+end
+
+function s2vn.write(file)
+  local f = io.open(file, "wb")
+  f:write("# VoicedSlide narration v1 (N: page lang text / P: page name x y)\n")
+  for _, l in ipairs(s2vn.lines) do f:write(l, "\n") end
+  f:close()
+end
+\end{luacode*}
+
+\makeatletter
+% \narration<overlay>[lang]{text}  overlay 指定がなければ，フレームの 1 枚目だけに付ける
+\newcommand<>{\narration}[2][ja]{%
+  \edef\svn@spec{\detokenize{#3}}%
+  \ifx\svn@spec\@empty
+    \only<1>{\svn@record{#1}{#2}}%
+  \else
+    \only#3{\svn@record{#1}{#2}}%
+  \fi}
+\newcommand{\svn@record}[2]{%
+  \edef\svn@id{\directlua{s2vn.queue("\luaescapestring{#1}", "\luaescapestring{\detokenize{#2}}")}}%
+  \expandafter\svn@late\expandafter{\svn@id}}
+% \latelua の中身は出力時に展開されるので，番号はここで展開しておく
+\newcommand{\svn@late}[1]{\latelua{s2vn.mark(#1)}}
+% \pointhere{name}  この位置を記録する (幅ゼロ．数式・TikZ の中でも使える)
+\newcommand{\pointhere}[1]{%
+  \latelua{s2vn.point("\luaescapestring{#1}")}}
+\makeatother
+
+% 文書の最後に .s2v を書き出して PDF に添付する．
+% embedfile は読み込み時に \AtEndDocument{\embedfilefinish} を登録するので，それより前に動かす．
+% 環境変数 S2V_DROP_NARRATION=1 のときは書き出しも添付もしない (AnimatedSlide がセリフを台本 (.md) に移したとき，
+% VoicedSlide 用の PDF に tex のセリフが残らないように．asl.exportForVoicedSlide．SlideCore 0.16.1)
+\ifnum\directlua{tex.sprint(os.getenv("S2V_DROP_NARRATION") == "1" and 1 or 0)}=0
+\AtEndDocument{%
+  \directlua{s2vn.write("\luaescapestring{\jobname}.s2v")}%
+  \embedfile[filespec=s2v-narration.txt, mimetype=text/plain,
+             desc={VoicedSlide narration}]{\jobname.s2v}}
+\DeclareHookRule{enddocument}{s2vnarration}{before}{embedfile}
+\fi
+
+\endinput
