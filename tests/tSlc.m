@@ -256,6 +256,45 @@ classdef tSlc < matlab.unittest.TestCase
             tc.verifyEqual(numel(findall(groot, "Type", "figure")), nFig, "見えない窓を残さない");
         end
 
+        function signOutputsWithSetting(tc)
+            % 書き出しの署名 (1.0.0): この PC の設定 (slc.signSetting) が入っていれば、書き出したファイルの横に .slcsig を作る。
+            % 利用者の設定と鍵の置き場所は使わない (環境変数で別のグループ・別のフォルダに)
+            import matlab.unittest.fixtures.EnvironmentVariableFixture
+            grp = "SlideCoreTestSign" + string(feature("getpid"));
+            tc.applyFixture(EnvironmentVariableFixture("SLC_SIGN_GROUP", grp));
+            tc.applyFixture(EnvironmentVariableFixture("SLC_KEYS_DIR", fullfile(tc.Dir, "keys")));
+            tc.addTeardown(@() rmGroup(grp));
+            tc.addTeardown(@() slc.signOutputs("forget"));
+            tc.verifyEqual(slc.userKeysDir(), string(fullfile(tc.Dir, "keys")));
+            a = fullfile(tc.Dir, "out.html"); writeText(a, "<p>x</p>"); b = fullfile(tc.Dir, "out.pdf"); writeText(b, "pdf");
+            s = slc.signSetting();
+            tc.verifyFalse(s.enabled); tc.verifyFalse(s.hasKey);
+            tc.verifyFalse(ispref(grp), "読むだけでは設定を書かない");
+            [sg, msgs] = slc.signOutputs([a b], App="T 1");
+            tc.verifyEmpty(sg); tc.verifyEmpty(msgs); tc.verifyFalse(isfile(a + ".slcsig"));       % 切ってあれば何もしない
+            slc.signSetting(Enabled=true);
+            [sg, msgs] = slc.signOutputs(a);
+            tc.verifyEmpty(sg); tc.verifySubstring(msgs(1), slc.tr("署名の鍵がありません"));          % 鍵が無ければ知らせるだけ (止めない)
+            [~, priv, fp] = slc.signKeys(slc.userKeysDir(), "t", Author="T", Passphrase="pw", Iterations=1000);
+            s = slc.signSetting(KeyFile=priv);
+            tc.verifyTrue(s.hasKey && s.wrapped); tc.verifyEqual(s.fingerprint, fp); tc.verifyEqual(s.author, "T");
+            [sg, msgs] = slc.signOutputs([a; b; fullfile(tc.Dir, "none.mp4"); string(tc.Dir)], App="T 1", Passphrase="pw");
+            tc.verifyEqual(sg, [a; b] + ".slcsig"); tc.verifySubstring(msgs(1), fp);
+            r = slc.verifyFile(a, Key=fp); tc.verifyTrue(r.ok); tc.verifyEqual(r.app, "T 1");
+            delete(sg(1)); delete(sg(2));
+            sg = slc.signOutputs([a; a + ".slcsig"]);                   % 合言葉は覚えている (聞かない)。.slcsig には付けない
+            tc.verifyEqual(sg, a + ".slcsig");
+            slc.signOutputs("forget");
+            [sg, msgs] = slc.signOutputs(b, Passphrase="bad");
+            tc.verifyEmpty(sg); tc.verifyNumElements(msgs, 1);          % 合言葉が違っても止めない
+            fig = slc.signWindow(App="Test"); tc.addTeardown(@() delete(fig(isvalid(fig))));
+            box = findall(fig, "Type", "uicheckbox"); fld = findall(fig, "Type", "uieditfield");
+            tc.verifyTrue(any(arrayfun(@(c) c.Value, box)));
+            tc.verifyTrue(any(string({fld.Value}) == fp), "窓に鍵の指紋が出る");
+            delete(fig);
+            function rmGroup(g), if ispref(g), rmpref(g); end, end
+        end
+
         function pyopenjtalkVoices(tc)
             % pyopenjtalk の声 (Mei / 男性の M001) を選べる (0.6.0)。入っていない PC では飛ばす
             cfg = slc.defaultConfig(); cfg.ttsEngine = "pyopenjtalk";
