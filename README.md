@@ -2,19 +2,35 @@
 
 バージョン 1.0.0 (2026-12-06)。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
-[VoicedSlide](https://github.com/msiplab/VoicedSlide)（ナレーション動画）・[AnimatedSlide](https://github.com/msiplab/AnimatedSlide)（ライブ発表のビューワー）・[RefactoredSlide](https://github.com/msiplab/RefactoredSlide)（PowerPoint で直せるスライドにする）が共通に使う MATLAB の部品です。単独のアプリではありません。
+3 つのアプリが共通に使う MATLAB の部品です。単独のアプリではありません。
 
-> **GitHub のリポジトリは公開しています**（[msiplab/VoicedSlide](https://github.com/msiplab/VoicedSlide)・[msiplab/AnimatedSlide](https://github.com/msiplab/AnimatedSlide)・[msiplab/RefactoredSlide](https://github.com/msiplab/RefactoredSlide)・[msiplab/SlideCore](https://github.com/msiplab/SlideCore)）。SlideCore は 3 つのアプリの共通の部品です。
+| アプリ | 何をするか |
+|---|---|
+| [VoicedSlide](https://github.com/msiplab/VoicedSlide) | スライドとセリフから、ナレーション付きの動画を作る |
+| [AnimatedSlide](https://github.com/msiplab/AnimatedSlide) | キャラクターと声を重ねる、ライブ発表のビューワー |
+| [RefactoredSlide](https://github.com/msiplab/RefactoredSlide) | PDF や beamer の TeX を、PowerPoint で直せるスライドにする |
 
-- 台本（`# slide N`・`[*語]`・`@en`）と読み替え辞書: `slc.readScript`・`slc.parseMarkers`・`slc.readDict`・`slc.ttsText`
-- tex（beamer）のセリフ: `latex/s2vnarration.sty`・`slc.compileTex`・`slc.readPdfNarration`
-- PowerPoint（.pptx）のノートのセリフとアニメーションの段階: `slc.readPptxNotes`・`slc.pptxAnimation`・`slc.pptxToPdf`（0.16.0 で VoicedSlide から移した）
-- PDF の画像化と、指し棒の位置探し: `slc.pdfToImages`・`slc.contentBox`・`slc.pointerContext`・`slc.resolvePointers`・`slc.slideText`
-- 声の合成: `slc.synthesize`・`slc.speechAudio`（Windows 標準・WinRT・クラウド・外部コマンド・GPT-SoVITS・Style-Bert-VITS2）
-- BGM と効果音: `slc.mixAudio`（ダッキング・繰り返し・フェード）・`slc.soundEffect`（内蔵の効果音と登録した音）・`slc.soundNames`・`slc.readAudio`。台本の `[!名前]` は `slc.parseMarkers` の 3 つ目の出力
-- 聞き取り: `slc.transcribe`・`slc.findWhisper`・`slc.readTranscript`・`slc.micDevices`
-- アドオン（キャラクター・プラグイン・TeX のテーマ・設定の値を足すフォルダ）: `slc.addons`・`slc.addAddon`・`slc.removeAddon`・`slc.importAddon`・`slc.newAddon`・`slc.addonWindow`（[ADDONS.md](ADDONS.md)）
-- 設定と画面: `slc.defaultConfig`（VoicedSlide と AnimatedSlide に共通の項目）・`slc.loadProject`・`slc.saveProject`・`slc.tr`・`slc.uiLang`・`slc.uiTheme`
+## 入っているもの
+
+| 分野 | おもな関数・ファイル |
+|---|---|
+| 台本と読み替え辞書 | `slc.readScript`・`slc.parseMarkers`・`slc.readDict`・`slc.ttsText` |
+| tex (beamer) のセリフ | `latex/s2vnarration.sty`・`slc.compileTex`・`slc.readPdfNarration` |
+| PowerPoint (.pptx) のノートと段階 | `slc.readPptxNotes`・`slc.pptxAnimation`・`slc.pptxToPdf` |
+| PDF の画像化と、指し棒の位置探し | `slc.pdfToImages`・`slc.contentBox`・`slc.pointerContext`・`slc.resolvePointers`・`slc.slideText` |
+| 声の合成 | `slc.synthesize`・`slc.speechAudio` |
+| BGM と効果音 | `slc.mixAudio`・`slc.soundEffect`・`slc.soundNames`・`slc.readAudio` |
+| 聞き取り | `slc.transcribe`・`slc.findWhisper`・`slc.readTranscript`・`slc.micDevices` |
+| アドオン | `slc.addons`・`slc.addAddon`・`slc.removeAddon`・`slc.importAddon`・`slc.newAddon`・`slc.addonWindow` |
+| ファイルの署名 | `slc.signKeys`・`slc.signFile`・`slc.verifyFile`・`slc.signWindow` |
+| 設定と画面 | `slc.defaultConfig`・`slc.loadProject`・`slc.saveProject`・`slc.tr`・`slc.uiLang`・`slc.uiTheme` |
+
+補足は次のとおりです。
+
+- 台本の記法は、`# slide N`・`[*語]`・`@en`・`[!効果音の名前]` です。
+- 声の合成は、Windows 標準・WinRT・クラウド・外部コマンド・GPT-SoVITS・Style-Bert-VITS2 を選べます。
+- BGM は、話している間に自動で小さくし、繰り返しとフェードができます。
+- 各関数の使い方は、MATLAB で `help slc.readScript` のように見られます。
 
 ## 使い方
 
@@ -33,14 +49,28 @@ git を使わないときは、GitHub の［Code］→［Download ZIP］で取�
 | AnimatedSlide | `AnimatedSlideApp` | `aslSetup` |
 | RefactoredSlide | `RefactoredSlideApp` | `rcsSetup` |
 
-探す順は、アプリのフォルダの中の `SlideCore/` → 隣の `SlideCore` → 環境変数 `SLIDECORE_ROOT` のフォルダです。ほかの場所に置くときは `SLIDECORE_ROOT` を設定します。3 つのアプリとも SlideCore 0.19.0 以上が要ります。古いと、起動のときにエラーで知らせます。
+SlideCore を探す順は次のとおりです。ほかの場所に置くときは、環境変数 `SLIDECORE_ROOT` を設定します。
 
-各アプリのツールボックス（`<アプリ名>-<版>.mltbx`）は、そのアプリの GitHub の Releases（`https://github.com/msiplab/<アプリ名>/releases`）にあります。ツールボックスには SlideCore が `SlideCore/` として入っているので、別に置かなくてかまいません。clone や ZIP で取ったアプリには入っていないので、上のように隣に置きます。SlideCore だけの配布ファイルはありません。
+1. アプリのフォルダの中の `SlideCore/`
+2. 隣の `SlideCore`
+3. 環境変数 `SLIDECORE_ROOT` のフォルダ
 
-配る人が各アプリの `tools/publishToMatlabDrive`（フォルダの形）・`tools/buildApp`（単独アプリ。MATLAB Compiler が要ります）で作ったものにも、SlideCore が入っています。単独アプリは公開の場所では配っていません。
+3 つのアプリとも、SlideCore 0.19.0 以上が要ります。古いと、起動のときにエラーで知らせます。
+
+SlideCore だけの配布ファイルはありません。入っているかどうかは、アプリの取り方で決まります。
+
+| アプリの取り方 | SlideCore |
+|---|---|
+| Releases のツールボックス (`<アプリ名>-<版>.mltbx`) | 入っている (`SlideCore/`)。別に置かなくてよい |
+| clone や ZIP | 入っていない。上のように隣に置く |
+| 配る人が作ったフォルダの形・単独アプリ | 入っている |
+
+ツールボックスは、各アプリの Releases (`https://github.com/msiplab/<アプリ名>/releases`) にあります。フォルダの形は各アプリの `tools/publishToMatlabDrive`、単独アプリは `tools/buildApp` (MATLAB Compiler が要ります) で、配る人が作ります。単独アプリは公開の場所では配っていません。
+
+単体テストは次のように実行します。
 
 ```matlab
-addpath("SlideCore"); runtests("SlideCore/tests")   % 単体テスト
+addpath("SlideCore"); runtests("SlideCore/tests")
 ```
 
 ## アドオン
@@ -77,6 +107,9 @@ r = slc.verifyFile("講義.pdf", Key=fp);                  % r.ok・r.reason・r
 
 MIT License（[LICENSE](LICENSE)）。Copyright (c) 2026 Shogo Muramatsu
 
-`tools/kokoro_tts.py`（英語の音声合成 Kokoro を呼ぶ。MIT）は、Kokoro-82M（Apache-2.0）・kokoro-onnx（MIT）・espeak-ng（GPL-3.0）を別のプログラムとして使い、どれも同梱しません。
+次の 2 つのファイルは、外の音声合成を別のプログラムとして呼びます。音声合成そのものは同梱していません。
 
-ただし `tools/sbv2_tts.py` は AGPL-3.0 の Style-Bert-VITS2 を読み込むので、このファイルは GNU Affero General Public License v3.0（AGPL-3.0-or-later）です。Style-Bert-VITS2 そのものは入っていません（別のプログラムとして呼びます）。
+| ファイル | このファイルのライセンス | 呼ぶもの |
+|---|---|---|
+| `tools/kokoro_tts.py` | MIT | Kokoro-82M (Apache-2.0)・kokoro-onnx (MIT)・espeak-ng (GPL-3.0) |
+| `tools/sbv2_tts.py` | AGPL-3.0-or-later | Style-Bert-VITS2 (AGPL-3.0)。読み込んで使うので、このファイルも AGPL です |
