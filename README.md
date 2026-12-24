@@ -9,7 +9,7 @@
 | [VoicedSlide](https://github.com/msiplab/VoicedSlide) | スライドとセリフから、ナレーション付きの動画を作る |
 | [AnimatedSlide](https://github.com/msiplab/AnimatedSlide) | キャラクターと声を重ねる、ライブ発表のビューワー |
 | [RefactoredSlide](https://github.com/msiplab/RefactoredSlide) | PDF や beamer の TeX を、PowerPoint で直せるスライドにする |
-| [CraftedSlide](https://github.com/msiplab/CraftedSlide) | スライドと台本から、Minecraft（Education・統合版）のワールドとブラウザ版の HTML を作る（公開の準備中） |
+| [CraftedSlide](https://github.com/msiplab/CraftedSlide) | スライドと台本から、Minecraft（Education・統合版）のワールドとブラウザ版の HTML を作る |
 
 ## 入っているもの
 
