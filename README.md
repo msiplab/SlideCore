@@ -2,13 +2,14 @@
 
 バージョン 1.0.0 (2026-12-06)。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
-3 つのアプリが共通に使う MATLAB の部品です。単独のアプリではありません。
+4 つのアプリが共通に使う MATLAB の部品です。単独のアプリではありません。
 
 | アプリ | 何をするか |
 |---|---|
 | [VoicedSlide](https://github.com/msiplab/VoicedSlide) | スライドとセリフから、ナレーション付きの動画を作る |
 | [AnimatedSlide](https://github.com/msiplab/AnimatedSlide) | キャラクターと声を重ねる、ライブ発表のビューワー |
 | [RefactoredSlide](https://github.com/msiplab/RefactoredSlide) | PDF や beamer の TeX を、PowerPoint で直せるスライドにする |
+| [CraftedSlide](https://github.com/msiplab/CraftedSlide) | スライドと台本から、Minecraft（Education・統合版）のワールドとブラウザ版の HTML を作る（公開の準備中） |
 
 ## 入っているもの
 
@@ -48,6 +49,7 @@ git を使わないときは、GitHub の［Code］→［Download ZIP］で取�
 | VoicedSlide | `VoicedSlideApp` | `vsSetup` |
 | AnimatedSlide | `AnimatedSlideApp` | `aslSetup` |
 | RefactoredSlide | `RefactoredSlideApp` | `rcsSetup` |
+| CraftedSlide | `CraftedSlideApp` | `crsSetup` |
 
 SlideCore を探す順は次のとおりです。ほかの場所に置くときは、環境変数 `SLIDECORE_ROOT` を設定します。
 
@@ -55,7 +57,7 @@ SlideCore を探す順は次のとおりです。ほかの場所に置くとき�
 2. 隣の `SlideCore`
 3. 環境変数 `SLIDECORE_ROOT` のフォルダ
 
-3 つのアプリとも、SlideCore 0.19.0 以上が要ります。古いと、起動のときにエラーで知らせます。
+VoicedSlide・AnimatedSlide・RefactoredSlide は SlideCore 0.19.0 以上、CraftedSlide は 1.0.0 以上が要ります。古いと、起動のときにエラーで知らせます。
 
 SlideCore だけの配布ファイルはありません。入っているかどうかは、アプリの取り方で決まります。
 
@@ -75,7 +77,7 @@ addpath("SlideCore"); runtests("SlideCore/tests")
 
 ## アドオン
 
-3 つのアプリには、アドオンを足せます。アドオンは、キャラクター・プラグイン・TeX のテーマ・設定の値をまとめたフォルダです。各アプリの［アドオン…］から足したり外したりできます。登録は 3 つのアプリで共通です。だれでも作れます。作り方は [ADDONS.md](ADDONS.md) にあります。
+VoicedSlide・AnimatedSlide・RefactoredSlide には、アドオンを足せます。アドオンは、キャラクター・プラグイン・TeX のテーマ・設定の値をまとめたフォルダです。各アプリの［アドオン…］から足したり外したりできます。登録は 3 つのアプリで共通です（CraftedSlide はアドオンを使いません）。だれでも作れます。作り方は [ADDONS.md](ADDONS.md) にあります。
 
 ## 開発について
 
