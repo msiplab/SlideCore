@@ -7,6 +7,7 @@ function fig = helpWindow(manualFile, opts)
 %   送るのは質問とマニュアルの節だけ (アプリの状態・ファイル・セリフ・音声は送らない)。PC の外の AI に送るときは、
 %   毎回、送る中身を見せて確かめる。cfg.localOnly がオンなら PC の外の AI は選べない。
 %   API キーは［キーを登録…］で MATLAB の保管庫 (setSecret) に入れる (project.json には書かない)。
+%   単独アプリ (MATLAB Runtime) では保管庫が使えないので、ボタンは［キーの入れ方…］になり、環境変数の入れ方を出す。
 
 arguments
     manualFile (1,1) string
@@ -34,14 +35,15 @@ uilabel(top, Text=slc.tr("答える AI"));
 dd = uidropdown(top, Items=names, ItemsData=ids, Value=last, ValueChangedFcn=@(~, ~) onProvider());
 uilabel(top, Text=slc.tr("モデル"), HorizontalAlignment="right");
 model = uieditfield(top, "text", Placeholder=slc.tr("(既定)"), Tooltip=slc.tr("空なら既定 (Ollama は入っている最初のモデル、ChatGPT は gpt-4.1、Claude は claude-opus-5-5、Gemini は gemini-2.5-flash)"));
-keyBtn = uibutton(top, Text=slc.tr("キーを登録…"), ButtonPushedFcn=@(~, ~) onKey());
+keyText = slc.tr("キーを登録…"); if isdeployed, keyText = slc.tr("キーの入れ方…"); end
+keyBtn = uibutton(top, Text=keyText, ButtonPushedFcn=@(~, ~) onKey());
 note = uilabel(g, Text="", WordWrap="on", FontSize=11);
 q = uitextarea(g, Placeholder=slc.tr("操作の質問を書いてください (例: 自分の声で吹き込んだ音声を使うには？)"));
 row = uigridlayout(g, [1 2], ColumnWidth={"1x", 120}, Padding=0);
 status = uilabel(row, Text="", FontColor=[0.4 0.4 0.4]);
 ask = uibutton(row, Text=slc.tr("聞く"), ButtonPushedFcn=@(~, ~) onAsk(), FontWeight="bold");
 ans_ = uitextarea(g, Editable="off", WordWrap="on", Value=slc.tr("答えはここに出ます。答えの下に、AI に渡したマニュアルの段落をそのまま出します。下の一覧は近い節です (選ぶと節の本文が出ます)。"));
-low = uigridlayout(g, [1 2], ColumnWidth={260, "1x"}, Padding=0);
+low = uigridlayout(g, [1 2], ColumnWidth={300, "1x"}, Padding=0);
 src = uilistbox(low, Items={}, ValueChangedFcn=@(~, ~) onSource());
 body = uitextarea(low, Editable="off", WordWrap="on");
 hit = zeros(1, 0);
@@ -67,8 +69,16 @@ onProvider();
     function onKey()
         p = string(dd.Value);
         name = "OPENAI_API_KEY"; if p == "anthropic", name = "ANTHROPIC_API_KEY"; elseif p == "gemini", name = "GEMINI_API_KEY"; end
+        if isdeployed
+            % 単独アプリでは保管庫 (setSecret) が使えない (MATLAB Compiler が外す)。環境変数から読む
+            have = strlength(string(getenv(name))) > 0;
+            msg = sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\n\n今は %s"), ...
+                name, name, ternary(have, slc.tr("入っています。"), slc.tr("入っていません。")));
+            uialert(fig, msg, slc.tr("キーの入れ方…"), Icon="info");
+            return
+        end
         try
-            setSecret(name);                         % MATLAB が伏せ字で聞く (保管庫に入れる)
+            feval("setSecret", name);                % MATLAB が伏せ字で聞く (保管庫に入れる)。feval なのは単独アプリの組み立てで警告を出さないため
             status.Text = sprintf(slc.tr("%s を登録しました。"), name);
         catch err
             status.Text = sprintf(slc.tr("キーを登録できませんでした (%s)。環境変数 %s に入れても使えます。"), err.message, name);
@@ -89,7 +99,7 @@ onProvider();
         P = slc.helpPassages(question, S(hit));
         if isempty(P), P = S(hit(1)); end
         if p == "none"
-            ans_.Value = [slc.tr("質問に近いマニュアルの段落です (近い順):"); ""; passageLines(P)];
+            ans_.Value = [slc.tr("質問に近いマニュアルの段落です (近い順):"); ""; passageLines(P, true)];
             src.Value = hit(1); onSource();
             return
         end
@@ -121,16 +131,24 @@ onProvider();
         ok = a == slc.tr("送る");
     end
 
-    function L = passageLines(P)
+    function L = passageLines(P, plain)
+        % plain: 表を読みやすい行に直す (検索だけのとき。AI の答えの下は AI に渡したとおりに出す)
+        if nargin < 2, plain = false; end
         L = strings(0, 1);
         for i = 1:numel(P)
-            L = [L; "【" + P(i).title + "】"; splitlines(P(i).text); ""]; %#ok<AGROW>
+            t = splitlines(P(i).text); if plain, t = slc.helpPlain(P(i).text); end
+            L = [L; "【" + P(i).title + "】"; t; ""]; %#ok<AGROW>
         end
     end
 
     function showSources()
         if isempty(hit), src.Items = {}; body.Value = ""; return; end
-        src.Items = cellstr(string({S(hit).title}));
+        % 一覧は節の名前だけ (章の名前まで出すと後ろが切れた)。章の名前は本文の 1 行目に出す
+        t = string({S(hit).title});
+        leaf = arrayfun(@(x) string(regexprep(x, "^.* > ", "")), t);
+        dup = ismember(leaf, leaf(sum(leaf(:) == leaf, 1) > 1));
+        leaf(dup) = t(dup);                                  % 同じ名前の節が並ぶときだけ章の名前も
+        src.Items = cellstr(leaf);
         src.ItemsData = num2cell(hit);
         body.Value = "";
     end
@@ -138,6 +156,10 @@ onProvider();
     function onSource()
         if isempty(src.Value), return; end
         k = src.Value; if iscell(k), k = k{1}; end
-        body.Value = splitlines(S(k).text);
+        body.Value = ["【" + S(k).title + "】"; slc.helpPlain(S(k).text)];
     end
+end
+
+function v = ternary(c, a, b)
+if c, v = a; else, v = b; end
 end

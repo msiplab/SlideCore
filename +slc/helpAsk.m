@@ -125,7 +125,8 @@ end
 function key = apiKey(name)
 key = "";
 try
-    if exist("isSecret", "file") && isSecret(name), key = string(getSecret(name)); end
+    % 保管庫は MATLAB の中だけ (単独アプリでは使えない)。feval なのは単独アプリの組み立てで警告を出さないため
+    if ~isdeployed && exist("isSecret", "file") && feval("isSecret", name), key = string(feval("getSecret", name)); end
 catch
 end
 if strlength(key) == 0, key = string(getenv(name)); end

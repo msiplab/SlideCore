@@ -67,6 +67,17 @@ classdef tSlc < matlab.unittest.TestCase
             tc.verifyFalse(any(contains([P.text], "ロゴ")), "関係の無い行は入れない");
             tc.verifyLessThanOrEqual(numel(slc.helpPassages("設定 代理モード 吹き込み 発表者", T, 2)), 2);
             tc.verifyEmpty(slc.helpPassages("修了証", T));
+            % 検索だけのときは表を読みやすい行に (2026-12-24): 見出しを各行に付け、区切りの行と縦棒・太字の印を出さない
+            L = slc.helpPlain(T.text);
+            tc.verifyTrue(any(L == "・代理モードの声 — 既定: 音声合成"), join(L, newline));
+            tc.verifyFalse(any(contains(L, ["|", "**", "---"])), join(L, newline));
+            tc.verifyTrue(any(L == "- 発表者: 自分で話します。") && any(L == "読み上げの設定です。"));
+            L = slc.helpPlain(P(contains([P.text], "| 項目 |")).text);   % helpPassages の段落 (区切りの行が無い) でも、最初の行は見出し
+            tc.verifyEqual(L, "・代理モードの声 — 既定: 音声合成");
+            slc.uiLang("en"); c = onCleanup(@() slc.uiLang("ja"));
+            tc.verifyEqual(slc.tr("キーの入れ方…"), "How to set the key…");
+            tc.verifyTrue(contains(sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\n\n今は %s"), "K", "K", "set."), 'setx K "(key)"'));
+            clear c
             req = slc.helpAsk("吹き込みは？", S(1), "anthropic", DryRun=true, App="VoicedSlide");
             tc.verifyEqual(req.model, "claude-opus-5-5"); tc.verifyEqual(req.url, "https://api.anthropic.com/v1/messages");
             tc.verifyTrue(contains(req.user, "<question>" + newline + "吹き込みは？") && contains(req.user, "takes フォルダ"));
