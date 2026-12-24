@@ -72,8 +72,8 @@ onProvider();
         if isdeployed
             % 単独アプリでは保管庫 (setSecret) が使えない (MATLAB Compiler が外す)。環境変数から読む
             have = strlength(string(getenv(name))) > 0;
-            msg = sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\n\n今は %s"), ...
-                name, name, ternary(have, slc.tr("入っています。"), slc.tr("入っていません。")));
+            msg = sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\nキーは PC のユーザーの環境変数に残ります。共用の PC では入れず、使わなくなったら setx %s """" で消してください。\n\n今は %s"), ...
+                name, name, name, ternary(have, slc.tr("入っています。"), slc.tr("入っていません。")));
             uialert(fig, msg, slc.tr("キーの入れ方…"), Icon="info");
             return
         end

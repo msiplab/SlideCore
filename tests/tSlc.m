@@ -76,7 +76,7 @@ classdef tSlc < matlab.unittest.TestCase
             tc.verifyEqual(L, "・代理モードの声 — 既定: 音声合成");
             slc.uiLang("en"); c = onCleanup(@() slc.uiLang("ja"));
             tc.verifyEqual(slc.tr("キーの入れ方…"), "How to set the key…");
-            tc.verifyTrue(contains(sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\n\n今は %s"), "K", "K", "set."), 'setx K "(key)"'));
+            tc.verifyTrue(contains(sprintf(slc.tr("単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\nキーは PC のユーザーの環境変数に残ります。共用の PC では入れず、使わなくなったら setx %s """" で消してください。\n\n今は %s"), "K", "K", "K", "set."), 'setx K "(key)"'));
             clear c
             req = slc.helpAsk("吹き込みは？", S(1), "anthropic", DryRun=true, App="VoicedSlide");
             tc.verifyEqual(req.model, "claude-opus-5-5"); tc.verifyEqual(req.url, "https://api.anthropic.com/v1/messages");

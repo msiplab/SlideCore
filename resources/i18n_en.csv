@@ -242,6 +242,6 @@
 "署名…","Signature…"
 "書き出したファイルに署名を付ける設定と、署名の鍵 (作る・選ぶ・指紋・確かめる)。3 つのアプリで共通です","The setting for signing exported files, and the signing key (create, choose, fingerprint, verify). Shared by the three apps"
 "キーの入れ方…","How to set the key…"
-"単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\n\n今は %s","The standalone app cannot use the MATLAB vault, so the API key is read from the environment variable %s.\n\nOn Windows, type\n    setx %s ""(key)""\nin a Command Prompt, then restart this app.\n\nCurrently: %s"
+"単独アプリでは MATLAB の保管庫が使えないので、API キーは環境変数 %s から読みます。\n\nWindows では、コマンドプロンプトで\n    setx %s ""(キー)""\nと打ってから、このアプリを起動し直してください。\nキーは PC のユーザーの環境変数に残ります。共用の PC では入れず、使わなくなったら setx %s """" で消してください。\n\n今は %s","The standalone app cannot use the MATLAB vault, so the API key is read from the environment variable %s.\n\nOn Windows, type\n    setx %s ""(key)""\nin a Command Prompt, then restart this app.\nThe key stays in your user environment variables. Do not set it on a shared PC, and remove it with setx %s """" when you no longer need it.\n\nCurrently: %s"
 "入っています。","set."
 "入っていません。","not set."
