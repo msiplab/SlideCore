@@ -685,9 +685,25 @@ classdef tSlc < matlab.unittest.TestCase
             tc.verifyEqual(slc.readDecimals("0.0044"), "レイテンレイレイヨンヨン");
             tc.verifyEqual(slc.readDecimals("25.64デシベル、0.073"), "25点ロクヨンデシベル、レイテンレイナナサン");   % カタカナ (ひらがなの「ろくよん」は「ろくじゅうよん」と読まれた。0.18.0)
             [t, pos] = slc.ttsText("値は40.26で図", struct(pos={9}), slc.readDict(""));   % 印 (図) の位置も移る
-            tc.verifyEqual(t, "値は40点ニロクで図");
-            tc.verifyEqual(pos, 10);
+            tc.verifyEqual(t, "あたいは40点ニロクで図");   % 「値」は「あたい」(slc.readCounters)
+            tc.verifyEqual(pos, 12);
             tc.verifyEqual(slc.ttsText("PSNR is 40.26 dB", struct(pos={}), slc.readDict("")), "PSNR is 40.26 dB");
+        end
+
+        function countersAndAtai(tc)
+            % 「1 つ」〜「9 つ」は ひとつ…ここのつ、数字と 年・回・個・歩・か所 の間の空白を取る、単独の「値」は あたい (読み上げ用の文だけ)
+            tc.verifyEqual(slc.readCounters("1 つ、2つ、3 つの値、9 つめ"), "ひとつ、ふたつ、みっつのあたい、ここのつめ");
+            tc.verifyEqual(slc.readCounters("10 つ、1.5 つ、13 問すべて、2 分の 1"), "10 つ、1.5 つ、13 問すべて、2 分の 1", "2 桁・小数・ほかの語は変えない");
+            tc.verifyEqual(slc.readCounters("2026 年に 1 回、9 個を 1 歩、3 か所"), "2026年に 1回、9個を 1歩、3か所");
+            tc.verifyEqual(slc.readCounters("絶対値を取る。近傍の値から、小さい値、同じ値)、値の分布"), ...
+                "ぜったいちを取る。近傍のあたいから、小さいあたい、同じあたい)、あたいの分布");
+            tc.verifyEqual(slc.readCounters("画素値・平均値・固有値、値段、しきい値、外れ値、ピーク値、RGB値"), ...
+                "画素値・平均値・固有値、値段、しきい値、外れ値、ピーク値、RGB値", "「ち」「ね」と読む語は変えない");
+            D = table("値", "ね", VariableNames=["from", "to"]);
+            tc.verifyEqual(slc.ttsText("この値は 1 つ", struct(pos={}), D), "このねは ひとつ", "辞書が先 (別の読みにしたい語は辞書で)");
+            [t, pos] = slc.ttsText("3 つの値を図に", struct(pos={7}), slc.readDict(""));   % 印 (図) の位置も移る
+            tc.verifyEqual(t, "みっつのあたいを図に"); tc.verifyEqual(pos, 9);
+            tc.verifyEqual(slc.ttsText("The value is 1 of 3", struct(pos={}), slc.readDict("")), "The value is 1 of 3");
         end
 
         function englishWordsInKana(tc)

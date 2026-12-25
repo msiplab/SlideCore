@@ -7,7 +7,8 @@ function [tts, pos] = ttsText(plain, marks, D)
 %   読み替えで文字数が変わってもマーカーの位置がずれない。
 %   pos(i) は marks(i) に対応する tts 上の位置 (1 始まり)。
 %   日本語の文 (かな・漢字を含む) では、辞書の後に、辞書に無い英単語をカタカナの読みに (slc.englishKana。e2k が
-%   あるとき。0.15.0)、小数を 1 桁ずつ読む形にする (slc.readDecimals。0.14.2)。
+%   あるとき。0.15.0)、「1 つ」「2026 年」「値」を正しく読まれる形に (slc.readCounters)、小数を 1 桁ずつ読む形にする
+%   (slc.readDecimals。0.14.2)。
 
 cuts = unique([1; [marks.pos]'; strlength(plain) + 1]);
 c = char(plain);
@@ -18,6 +19,7 @@ for i = 1:numel(segs)
 end
 if ja && ~isempty(segs)
     segs = slc.englishKana(segs);                   % 区間をまとめて渡す (Python を 1 回だけ起こす)
+    segs = slc.readCounters(segs);                  % 「1 つ」→ ひとつ、「値」→ あたい (小数を書き換える前に)
     segs = slc.readDecimals(segs);
 end
 newPos = cumsum([1; strlength(segs)]);
